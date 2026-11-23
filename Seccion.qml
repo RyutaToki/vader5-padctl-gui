@@ -8,7 +8,7 @@ Item {
     Mono {
         id: m
         text: "// " + parent.texto
-        color: Pal.neon
+        color: Rgb.neon
         font.pixelSize: 10
         tracking: 3
         anchors.verticalCenter: parent.verticalCenter

@@ -14,11 +14,11 @@ Item {
     implicitWidth: Math.max(44, t.implicitWidth + 26)
     implicitHeight: 30
     opacity: habilitado ? 1 : 0.35
-    readonly property color tono: peligro ? Pal.alerta : Pal.neon
+    readonly property color tono: peligro ? Pal.alerta : Rgb.neon
     Chaflan {
         anchors.fill: parent
         tl: 7; br: 7
-        relleno: b.activo || b.fuerte ? (b.fuerte && !b.activo ? Pal.oscuro : b.tono)
+        relleno: b.activo || b.fuerte ? (b.fuerte && !b.activo ? Rgb.oscuro : b.tono)
                  : (ma.containsMouse ? "#1A1A1A" : Pal.panel)
         borde: b.activo || b.fuerte || ma.containsMouse ? b.tono : Pal.linea
     }

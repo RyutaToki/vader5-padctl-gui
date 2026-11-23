@@ -28,6 +28,7 @@ Todo el mérito técnico del manejo del mando es de padctl y de su autor. Esta a
 - **Macros**: una secuencia de botones del mando o teclas con un solo botón, eligiendo cuánto se mantiene pulsado cada paso y cuánto se espera entre pasos. Incluye una plantilla de *quit out* para Elden Ring. Cada paso se mantiene pulsado (50 ms por defecto) porque los juegos no detectan las pulsaciones instantáneas.
 - **Giroscopio**: apuntar moviendo el mando, como ratón o como stick derecho, siempre o solo mientras mantienes un botón.
 - **Perfiles**: crea, duplica, renombra y borra perfiles; aplica uno al momento o vuelve a «de fábrica».
+- **Interfaz RGB**: el color de acento recorre el arcoíris poco a poco (una vuelta cada 20 s).
 
 ## Cómo funciona (y por qué es seguro)
 

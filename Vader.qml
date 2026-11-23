@@ -175,14 +175,14 @@ Window {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 58; color: Pal.panel
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Pal.linea }
-        Rectangle { width: 4; height: parent.height; color: Pal.neon }
+        Rectangle { width: 4; height: parent.height; color: Rgb.neon }
         Row {
             anchors.verticalCenter: parent.verticalCenter; x: 22; spacing: 14
             Text { text: "VADER 5 PRO"; color: Pal.texto; font.family: Pal.titulo; font.pixelSize: 20; font.bold: true; font.letterSpacing: 3 }
-            Mono { text: "// BOTONES"; color: Pal.neon; font.pixelSize: 13; tracking: 3; anchors.baseline: parent.children[0].baseline }
+            Mono { text: "// BOTONES"; color: Rgb.neon; font.pixelSize: 13; tracking: 3; anchors.baseline: parent.children[0].baseline }
             Mono { visible: w.sucio; text: "● CAMBIOS SIN GUARDAR"; color: Pal.alerta; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
             Chaflan {
-                visible: modoPrueba; width: 130; height: 22; tl: 5; br: 5; relleno: Pal.oscuro; borde: Pal.alerta
+                visible: modoPrueba; width: 130; height: 22; tl: 5; br: 5; relleno: Rgb.oscuro; borde: Pal.alerta
                 anchors.verticalCenter: parent.verticalCenter
                 Mono { anchors.centerIn: parent; text: "MODO PRUEBA"; color: Pal.alerta; font.pixelSize: 10 }
             }
@@ -191,7 +191,7 @@ Window {
             anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 22; spacing: 10
             Rectangle {
                 width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter
-                color: est.conectado ? Pal.neon : Pal.anclado
+                color: est.conectado ? Rgb.neon : Pal.anclado
                 SequentialAnimation on opacity { running: est.conectado; loops: Animation.Infinite
                     NumberAnimation { to: 0.3; duration: 900 } NumberAnimation { to: 1; duration: 900 } }
             }
@@ -220,15 +220,15 @@ Window {
                     else { w.cargar(n); nombreCampo.text = n }
                 }
                 font.family: Pal.mono; font.pixelSize: 11
-                background: Chaflan { tl: 7; br: 7; relleno: Pal.panel; borde: combo.hovered ? Pal.neon : Pal.linea }
+                background: Chaflan { tl: 7; br: 7; relleno: Pal.panel; borde: combo.hovered ? Rgb.neon : Pal.linea }
                 contentItem: Mono { leftPadding: 12; text: combo.displayText; color: Pal.texto; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                indicator: Mono { x: combo.width - 22; anchors.verticalCenter: parent.verticalCenter; text: "▾"; color: Pal.neon }
+                indicator: Mono { x: combo.width - 22; anchors.verticalCenter: parent.verticalCenter; text: "▾"; color: Rgb.neon }
                 delegate: ItemDelegate {
                     width: combo.width; height: 28
-                    contentItem: Mono { text: modelData.toUpperCase(); color: modelData === w.est.perfil ? Pal.neon : Pal.texto; verticalAlignment: Text.AlignVCenter }
-                    background: Rectangle { color: hovered ? Pal.oscuro : Pal.panel }
+                    contentItem: Mono { text: modelData.toUpperCase(); color: modelData === w.est.perfil ? Rgb.neon : Pal.texto; verticalAlignment: Text.AlignVCenter }
+                    background: Rectangle { color: hovered ? Rgb.oscuro : Pal.panel }
                 }
-                popup.background: Rectangle { color: Pal.panel; border.color: Pal.neon }
+                popup.background: Rectangle { color: Pal.panel; border.color: Rgb.neon }
             }
             Boton { texto: "NUEVO"; onPulsado: w.nuevo(false) }
             Boton { texto: "DUPLICAR"; onPulsado: w.nuevo(true) }
@@ -237,7 +237,7 @@ Window {
             Mono { text: "NOMBRE"; color: Pal.apagado; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
             Item {
                 width: 170; height: 30
-                Chaflan { anchors.fill: parent; tl: 7; br: 7; relleno: Pal.panel; borde: nombreCampo.activeFocus ? Pal.neon : Pal.linea }
+                Chaflan { anchors.fill: parent; tl: 7; br: 7; relleno: Pal.panel; borde: nombreCampo.activeFocus ? Rgb.neon : Pal.linea }
                 TextInput {
                     id: nombreCampo
                     anchors.fill: parent; leftPadding: 12; verticalAlignment: Text.AlignVCenter
@@ -293,15 +293,15 @@ Window {
         readonly property bool cambiado: !!w.perfil.botones[boton]
         Chaflan {
             anchors.fill: parent; tl: 10; br: 10
-            relleno: f.elegido ? Pal.oscuro : Pal.panel
-            borde: f.elegido ? Pal.neon : (fm.containsMouse ? Pal.medio : Pal.linea)
+            relleno: f.elegido ? Rgb.oscuro : Pal.panel
+            borde: f.elegido ? Rgb.neon : (fm.containsMouse ? Pal.medio : Pal.linea)
             grosor: f.elegido ? 1.5 : 1
         }
-        Rectangle { visible: f.cambiado; x: 0; y: 14; width: 3; height: parent.height - 28; color: Pal.neon }
+        Rectangle { visible: f.cambiado; x: 0; y: 14; width: 3; height: parent.height - 28; color: Rgb.neon }
         Column {
             x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 4; width: parent.width - 24
             Text { text: w.info[f.boton] ? w.info[f.boton][0] : f.boton; color: Pal.texto; font.family: Pal.titulo; font.pixelSize: 13; font.bold: true; font.letterSpacing: 1.5 }
-            Mono { text: w.resumen(f.boton); color: f.cambiado ? Pal.neon : Pal.apagado; font.pixelSize: 10; tracking: 1; elide: Text.ElideRight; width: parent.width }
+            Mono { text: w.resumen(f.boton); color: f.cambiado ? Rgb.neon : Pal.apagado; font.pixelSize: 10; tracking: 1; elide: Text.ElideRight; width: parent.width }
         }
         MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: w.sel = f.boton }
     }
@@ -539,7 +539,7 @@ Window {
         Chaflan { anchors.fill: parent; tl: 7; br: 7; relleno: Pal.panel; borde: Pal.linea }
         Row {
             anchors.verticalCenter: parent.verticalCenter; x: 10; spacing: 8
-            Mono { text: (pf.indice < 9 ? "0" : "") + (pf.indice + 1); color: Pal.neon; font.pixelSize: 11; width: 20; anchors.verticalCenter: parent.verticalCenter }
+            Mono { text: (pf.indice < 9 ? "0" : "") + (pf.indice + 1); color: Rgb.neon; font.pixelSize: 11; width: 20; anchors.verticalCenter: parent.verticalCenter }
             Mono {
                 text: pf.paso.boton.indexOf("KEY_") === 0 ? "TECLA " + pf.paso.boton.substring(4) : w.nombreDe(pf.paso.boton)
                 color: Pal.texto; font.pixelSize: 11; width: 84; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
@@ -585,18 +585,18 @@ Window {
                 x: ms.leftPadding; y: ms.topPadding + ms.availableHeight / 2 - 1
                 width: ms.availableWidth; height: 2
                 Rectangle { anchors.fill: parent; color: Pal.linea }
-                Rectangle { width: ms.visualPosition * parent.width; height: 2; color: Pal.neon }
+                Rectangle { width: ms.visualPosition * parent.width; height: 2; color: Rgb.neon }
             }
             handle: Rectangle {
                 x: ms.leftPadding + ms.visualPosition * (ms.availableWidth - width)
                 y: ms.topPadding + ms.availableHeight / 2 - height / 2
-                width: 10; height: 10; rotation: 45; color: ms.pressed ? Pal.texto : Pal.neon
+                width: 10; height: 10; rotation: 45; color: ms.pressed ? Pal.texto : Rgb.neon
             }
         }
         Mono {
             width: 46; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 10
             text: Math.round(ms.value) === 0 && md.cero ? md.cero : Math.round(ms.value) + " ms"
-            color: Math.round(ms.value) === 0 && md.etiqueta === "MANTENER" ? Pal.alerta : Pal.neon
+            color: Math.round(ms.value) === 0 && md.etiqueta === "MANTENER" ? Pal.alerta : Rgb.neon
         }
     }
 
@@ -616,15 +616,15 @@ Window {
                 x: s.leftPadding; y: s.topPadding + s.availableHeight / 2 - 1
                 width: s.availableWidth; height: 2
                 Rectangle { anchors.fill: parent; color: Pal.linea }
-                Rectangle { width: s.visualPosition * parent.width; height: 2; color: Pal.neon }
+                Rectangle { width: s.visualPosition * parent.width; height: 2; color: Rgb.neon }
             }
             handle: Rectangle {
                 x: s.leftPadding + s.visualPosition * (s.availableWidth - width)
                 y: s.topPadding + s.availableHeight / 2 - height / 2
-                width: 12; height: 12; rotation: 45; color: s.pressed ? Pal.texto : Pal.neon
+                width: 12; height: 12; rotation: 45; color: s.pressed ? Pal.texto : Rgb.neon
             }
         }
-        Mono { text: (d.paso < 1 ? d.valor.toFixed(2) : Math.round(d.valor)) + d.sufijo; color: Pal.neon; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+        Mono { text: (d.paso < 1 ? d.valor.toFixed(2) : Math.round(d.valor)) + d.sufijo; color: Rgb.neon; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
     }
 
     // ---------- pie ----------
@@ -636,7 +636,7 @@ Window {
         Mono {
             anchors.verticalCenter: parent.verticalCenter; x: 22; width: parent.width - 44; elide: Text.ElideRight
             text: w.avisoTexto || "Los cambios los hace padctl por software: no se escribe nada dentro del mando."
-            color: w.avisoTexto ? (w.avisoError ? Pal.alerta : Pal.neon) : Pal.anclado
+            color: w.avisoTexto ? (w.avisoError ? Pal.alerta : Rgb.neon) : Pal.anclado
             font.pixelSize: 10
         }
     }
@@ -647,7 +647,7 @@ Window {
         MouseArea { anchors.fill: parent }
         Item {
             anchors.centerIn: parent; width: 520; height: 210
-            Chaflan { anchors.fill: parent; tl: 16; br: 16; relleno: Pal.panel; borde: Pal.neon; grosor: 1.5 }
+            Chaflan { anchors.fill: parent; tl: 16; br: 16; relleno: Pal.panel; borde: Rgb.neon; grosor: 1.5 }
             Column {
                 anchors.fill: parent; anchors.margins: 26; spacing: 14
                 Text {
