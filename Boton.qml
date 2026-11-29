@@ -19,7 +19,7 @@ Item {
         anchors.fill: parent
         tl: 7; br: 7
         relleno: b.activo || b.fuerte ? (b.fuerte && !b.activo ? Rgb.oscuro : b.tono)
-                 : (ma.containsMouse ? "#1A1A1A" : Pal.panel)
+                 : (ma.containsMouse ? Pal.hover : Pal.panel)
         borde: b.activo || b.fuerte || ma.containsMouse ? b.tono : Pal.linea
     }
     Mono {

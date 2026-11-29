@@ -66,6 +66,17 @@ Para quitarla: `./desinstalar.sh` (tus perfiles de padctl no se borran).
 
 Usa una carpeta de configuración temporal y simula padctl (solo se usa de verdad su validador), así que no cambia nada de tu sistema.
 
+## Temas
+
+- **neon** (por defecto): el aspecto original, con el acento recorriendo el arcoíris.
+- **tinta**: cristal oscuro translúcido, acento naranja `#e2582c` fijo y esquinas redondeadas,
+  a juego con el escritorio «Liquid Glass · Tinta». El fondo translúcido deja ver el desenfoque
+  del compositor (en KDE, el efecto de desenfoque de KWin).
+
+La app elige el tema según el escritorio activo (`~/.local/share/escritorios/actual`). También se puede
+forzar con `neongrid-vader --tema tinta` o `VADER_TEMA=tinta`. Un tema es una carpeta en `temas/` con
+los archivos que sustituyen a los de `comun/` (`Pal.js`, `Rgb.qml`, `Chaflan.qml`).
+
 ## Botones del Vader 5 Pro
 
 | Botón | Dónde está | De fábrica (vía padctl) |

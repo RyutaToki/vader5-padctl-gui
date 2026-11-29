@@ -10,6 +10,8 @@ mkdir -p "$DEST/comun" "$HOME/.local/bin" "$HOME/.local/share/applications"
 install -m 755 "$ORIGEN/vader-botones" "$DEST/"
 install -m 644 "$ORIGEN"/*.qml "$DEST/"
 install -m 644 "$ORIGEN"/comun/* "$DEST/comun/"
+# Temas alternativos (p. ej. «tinta»): se eligen solos según el escritorio activo
+rm -rf "$DEST/temas"; cp -r "$ORIGEN/temas" "$DEST/temas"
 ln -sf "$DEST/vader-botones" "$HOME/.local/bin/neongrid-vader"
 install -m 644 "$ORIGEN/neongrid-vader.desktop" "$HOME/.local/share/applications/"
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true

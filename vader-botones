@@ -11,6 +11,9 @@ Opciones de prueba:
   --captura F.png   renderiza la ventana a una imagen y sale (usar con
                     QT_QPA_PLATFORM=offscreen)
   --pasos JSON      acciones a ejecutar antes de la captura (solo pruebas)
+  --tema NOMBRE     aspecto: «neon» (ESTACIÓN, arcoíris) o «tinta» (cristal naranja).
+                    Por defecto se elige según el escritorio activo
+                    (~/.local/share/escritorios/actual); también VADER_TEMA=...
 """
 import json
 import os
@@ -25,6 +28,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickWindow
 
 AQUI = Path(__file__).resolve().parent
 MARCA = "# Creado con VADER · BOTONES (neon-grid). Puedes editarlo a mano."
@@ -383,6 +387,40 @@ class Backend(QObject):
         return bool(n) and self.aplicar(n)
 
 
+def elegir_tema(args):
+    """Tema pedido (--tema / VADER_TEMA) o, si no, el del escritorio activo."""
+    if "--tema" in args:
+        pedido = args[args.index("--tema") + 1]
+    else:
+        pedido = os.environ.get("VADER_TEMA", "")
+    if not pedido:
+        try:
+            pedido = (Path.home() / ".local/share/escritorios/actual").read_text().strip()
+        except OSError:
+            pedido = ""
+    return pedido if (AQUI / "temas" / pedido).is_dir() else "neon"
+
+
+def preparar_tema(tema):
+    """Carpeta desde la que cargar la interfaz. «neon» es la original; para otro tema se monta
+    una copia en caché con los archivos de temas/<tema>/ encima de comun/."""
+    if tema == "neon":
+        return AQUI
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    dest = cache / "neongrid-vader" / f"tema-{tema}"
+    shutil.rmtree(dest, ignore_errors=True)
+    (dest / "comun").mkdir(parents=True)
+    for f in AQUI.glob("*.qml"):
+        shutil.copy2(f, dest / f.name)
+    for f in (AQUI / "comun").iterdir():
+        if f.is_file():
+            shutil.copy2(f, dest / "comun" / f.name)
+    for f in (AQUI / "temas" / tema).iterdir():
+        if f.is_file():
+            shutil.copy2(f, dest / "comun" / f.name)
+    return dest
+
+
 def main():
     args = sys.argv[1:]
     prueba = "--prueba" in args
@@ -397,6 +435,10 @@ def main():
         dir_mapeos = cfg / "padctl" / "mappings"
 
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
+    tema = elegir_tema(args)
+    if tema != "neon":
+        # Ventana con canal alfa: el fondo translúcido deja ver el desenfoque del escritorio
+        QQuickWindow.setDefaultAlphaBuffer(True)
     app = QGuiApplication(sys.argv[:1])
     app.setApplicationName("VADER · BOTONES")
     app.setDesktopFileName("neongrid-vader")
@@ -405,7 +447,7 @@ def main():
     eng = QQmlApplicationEngine()
     eng.rootContext().setContextProperty("backend", back)
     eng.rootContext().setContextProperty("modoPrueba", prueba and not os.environ.get("VADER_CAPTURA_LIMPIA"))
-    eng.load(QUrl.fromLocalFile(str(AQUI / "Vader.qml")))
+    eng.load(QUrl.fromLocalFile(str(preparar_tema(tema) / "Vader.qml")))
     if not eng.rootObjects():
         sys.exit(1)
     win = eng.rootObjects()[0]
