@@ -89,6 +89,31 @@ def leer_pasos(steps):
     return out
 
 
+def leer_combo(steps):
+    """Macro «combinación» de padctl → lista de botones, o None si no lo es.
+    Forma: down A, down B…, "pause_for_release", up … (los mismos botones)."""
+    if "pause_for_release" not in steps:
+        return None
+    k = steps.index("pause_for_release")
+    antes, despues = steps[:k], steps[k + 1:]
+    if not (2 <= len(antes) <= 4) or len(despues) != len(antes):
+        return None
+    if not all(isinstance(x, dict) and set(x) == {"down"} for x in antes):
+        return None
+    if not all(isinstance(x, dict) and set(x) == {"up"} for x in despues):
+        return None
+    botones = [x["down"] for x in antes]
+    return botones if sorted(botones) == sorted(x["up"] for x in despues) else None
+
+
+def escribir_combo(botones):
+    """Botones de una combinación → pasos TOML: se pulsan todos a la vez, siguen
+    pulsados mientras mantienes el botón físico y se sueltan al soltarlo."""
+    abajo = ", ".join(f"{{ down = {q(x)} }}" for x in botones)
+    arriba = ", ".join(f"{{ up = {q(x)} }}" for x in reversed(botones))
+    return [f"  {abajo},", '  "pause_for_release",', f"  {arriba},"]
+
+
 def escribir_pasos(pasos):
     """Pasos de la app → líneas TOML de una macro de padctl.
     Un «tap» de padctl dura ~1 ms y los juegos (que leen el mando una vez por
@@ -227,6 +252,8 @@ class Backend(QObject):
                 if m.get("repeat_delay_ms") and len(pasos) == 1 and isinstance(pasos[0], dict) and "tap" in pasos[0]:
                     b.update(tipo=tipo_de(pasos[0]["tap"]), valor=pasos[0]["tap"], modo="turbo",
                              turbo=max(1, round(1000 / max(1, m["repeat_delay_ms"]))))
+                elif leer_combo(pasos):
+                    b.update(tipo="combo", combo=leer_combo(pasos))
                 else:
                     lp = leer_pasos(pasos)
                     if not lp:
@@ -283,6 +310,15 @@ class Backend(QObject):
                 remap.append(f"{boton} = {q('macro:' + mn)}")
                 macros += ["[[macro]]", f"name = {q(mn)}", "steps = [",
                            *escribir_pasos(pasos), "]", ""]
+                continue
+            if tipo == "combo":
+                combo = [x for x in b.get("combo", []) if x][:4]
+                if len(combo) < 2:
+                    continue
+                mn = f"combo_{boton}"
+                remap.append(f"{boton} = {q('macro:' + mn)}")
+                macros += ["[[macro]]", f"name = {q(mn)}", "steps = [",
+                           *escribir_combo(combo), "]", ""]
                 continue
             if not valor:
                 continue

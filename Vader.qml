@@ -33,7 +33,7 @@ Window {
     property string mantTipoElegido: ""
     onSelChanged: mantTipoElegido = ""
     readonly property string mantTipo: mantTipoElegido || (b.mantener ? (b.mantener.indexOf("KEY_") === 0 ? "tecla" : b.mantener.indexOf("mouse_") === 0 ? "raton" : "mando") : "mando")
-    readonly property var b: perfil.botones[sel] || ({ tipo: "original", valor: "", modo: "normal", turbo: 12, mantener: "", mantenerMs: 300, pasos: [] })
+    readonly property var b: perfil.botones[sel] || ({ tipo: "original", valor: "", modo: "normal", turbo: 12, mantener: "", mantenerMs: 300, pasos: [], combo: [] })
 
     readonly property var info: ({
         "M1": ["PALETA M1", "trasera · arriba derecha"],
@@ -76,12 +76,17 @@ Window {
             var n = (x.pasos || []).length
             return n ? "MACRO · " + n + (n === 1 ? " PASO" : " PASOS") : "MACRO VACÍA"
         }
+        if (x.tipo === "combo") {
+            var c = x.combo || []
+            return c.length >= 2 ? c.map(nombreCorto).join(" + ") : "COMBINACIÓN SIN TERMINAR"
+        }
         if (!x.valor) return "sin elegir"
         var s = nombreDe(x.valor)
         if (x.modo === "turbo") s += " · TURBO " + x.turbo + "/s"
         if (x.modo === "mantener" && x.mantener) s += " · MANT. " + nombreDe(x.mantener)
         return s
     }
+    function nombreCorto(v) { return v.indexOf("KEY_") === 0 ? v.substring(4) : nombreDe(v).replace("CRUCETA ", "") }
     function clonar(o) { return JSON.parse(JSON.stringify(o)) }
     function cambiar(cambios) {
         var p = clonar(perfil)
@@ -91,6 +96,17 @@ Window {
         else p.botones[sel] = x
         perfil = p; sucio = true
     }
+    // ---------- combinaciones ----------
+    property string comboTipo: "mando"
+    function alternarCombo(x) {
+        var c = clonar(b.combo || []), i = c.indexOf(x)
+        if (i >= 0) c.splice(i, 1)
+        else if (c.length < 4) c.push(x)
+        else { avisar("Una combinación admite como mucho 4 botones", true); return }
+        cambiar({ combo: c })
+    }
+    readonly property var combosRapidos: [["LS", "RS"], ["LB", "RB"], ["LT", "RT"], ["Start", "Select"], ["KEY_LEFTCTRL", "KEY_C"], ["KEY_LEFTALT", "KEY_TAB"]]
+
     // ---------- macros ----------
     property string macroTipo: "mando"      // qué se muestra para añadir pasos
     property int macroMantener: 50          // valores para los pasos nuevos
@@ -326,11 +342,12 @@ Window {
             Flow {
                 width: parent.width; spacing: 8
                 Repeater {
-                    model: [["original", "DE FÁBRICA"], ["mando", "BOTÓN DEL MANDO"], ["tecla", "TECLA"], ["raton", "RATÓN"], ["macro", "MACRO"], ["desactivado", "DESACTIVAR"]]
+                    model: [["original", "DE FÁBRICA"], ["mando", "BOTÓN DEL MANDO"], ["tecla", "TECLA"], ["raton", "RATÓN"], ["combo", "COMBINACIÓN"], ["macro", "MACRO"], ["desactivado", "DESACTIVAR"]]
                     Boton {
                         texto: modelData[1]; activo: w.b.tipo === modelData[0]
                         onPulsado: {
                             if (modelData[0] === "macro") w.cambiar({ tipo: "macro", valor: "", modo: "normal", pasos: w.b.pasos || [] })
+                            else if (modelData[0] === "combo") w.cambiar({ tipo: "combo", valor: "", modo: "normal", combo: w.b.combo || [] })
                             else w.cambiar({ tipo: modelData[0], valor: modelData[0] === w.b.tipo ? w.b.valor : "",
                                              modo: (modelData[0] === "raton" && w.b.modo === "turbo") ? "normal" : w.b.modo })
                         }
@@ -416,6 +433,63 @@ Window {
                     Deslizador {
                         etiqueta: "CUÁNTO MANTENER"; desde: 150; hasta: 1000; paso: 50; valor: w.b.mantenerMs; sufijo: " ms"
                         onMovido: (v) => w.cambiar({ mantenerMs: v })
+                    }
+                }
+            }
+
+            // Combinación
+            Column {
+                visible: w.b.tipo === "combo"
+                width: parent.width; spacing: 10
+                Mono {
+                    width: parent.width; wrapMode: Text.Wrap; color: Pal.apagado; font.pixelSize: 11; tracking: 0.5; lineHeight: 1.25
+                    text: "Pulsa varios botones a la vez con uno solo. Se mantienen pulsados mientras sostienes " + w.nombreDe(w.sel) + " y se sueltan al soltarlo. Marca de 2 a 4."
+                }
+                Item {
+                    width: parent.width; height: 46
+                    Chaflan { anchors.fill: parent; tl: 9; br: 9; relleno: Rgb.oscuro; borde: (w.b.combo || []).length >= 2 ? Rgb.neon : Pal.linea }
+                    Mono {
+                        anchors.verticalCenter: parent.verticalCenter; x: 16; width: parent.width - 32; elide: Text.ElideRight
+                        font.pixelSize: 15; tracking: 2
+                        color: (w.b.combo || []).length >= 2 ? Rgb.neon : Pal.apagado
+                        text: (w.b.combo || []).length ? (w.b.combo || []).map(w.nombreCorto).join("  +  ") + ((w.b.combo || []).length < 2 ? "  +  …" : "")
+                                                       : "ELIGE LOS BOTONES ABAJO"
+                    }
+                }
+                Mono {
+                    visible: (w.b.combo || []).length === 1
+                    width: parent.width; wrapMode: Text.Wrap; color: Pal.alerta; font.pixelSize: 11; tracking: 0.5
+                    text: "Falta al menos otro botón: con uno solo no se guarda."
+                }
+                Flow {
+                    width: parent.width; spacing: 8
+                    Boton { texto: "BOTONES DEL MANDO"; tam: 10; implicitHeight: 26; activo: w.comboTipo === "mando"; onPulsado: w.comboTipo = "mando" }
+                    Boton { texto: "TECLAS"; tam: 10; implicitHeight: 26; activo: w.comboTipo === "tecla"; onPulsado: w.comboTipo = "tecla" }
+                    Boton { texto: "VACIAR"; peligro: true; tam: 10; implicitHeight: 26; visible: (w.b.combo || []).length > 0; onPulsado: w.cambiar({ combo: [] }) }
+                }
+                Flow {
+                    width: parent.width; spacing: 6
+                    Repeater {
+                        model: w.comboTipo === "tecla" ? w.cat.teclas : w.cat.mando
+                        Boton {
+                            texto: w.nombreCorto(modelData)
+                            tam: 10; implicitHeight: 26
+                            activo: (w.b.combo || []).indexOf(modelData) >= 0
+                            onPulsado: w.alternarCombo(modelData)
+                        }
+                    }
+                }
+                Seccion { texto: "RÁPIDAS"; width: parent.width }
+                Flow {
+                    width: parent.width; spacing: 8
+                    Repeater {
+                        model: w.combosRapidos
+                        Boton {
+                            texto: modelData.map(w.nombreCorto).join(" + ")
+                            tam: 10; implicitHeight: 26
+                            activo: JSON.stringify(w.b.combo || []) === JSON.stringify(modelData)
+                            onPulsado: w.cambiar({ combo: modelData.slice() })
+                        }
                     }
                 }
             }
